@@ -188,6 +188,208 @@ const SYS=[6,7,8,8,8,8,7,8];
 function builtin(){let s=`X:1\nT:Ejercicio melódico Nº 4\nM:6/8\nL:1/8\nQ:3/8=69\nK:C\n%%staves {1 2}\nV:1 clef=treble name="Voz 1"\nV:2 clef=treble name="Voz 2"\n`,k=0;
   SYS.forEach(n=>{const end=k+n===V1.length?'|]':'|';s+=`[V:1] ${V1.slice(k,k+n).join(' | ')} ${end}\n[V:2] ${V2.slice(k,k+n).join(' | ')} ${end}\n`;k+=n});return s}
 const BUILTIN={id:'n4',title:'Nº 4 Ejercicio melódico',abc:builtin(),fixed:true};
+// Gariboldi, Six Duos Faciles op. 145 (dominio público), transcritos a ABC
+const DUOS=[
+{id:'gar1',title:'Gariboldi · Dúo fácil Nº 1',abc:`X:1
+T:Gariboldi · Dúo fácil Nº 1
+M:C
+L:1/8
+Q:1/4=92
+K:C
+%%staves {1 2}
+V:1 clef=treble name="Flauta 1"
+V:2 clef=treble name="Flauta 2"
+[V:1] "^Moderato"(e6 g2) | (f2 e2) d2 z2 | (f6 a2) | (g2 f2) e2 z2 | (c'4 b4) | (a4 g4) | (f2 e2) (d2 B2) |
+[V:2] (c6 e2) | (d2 c2) B2 G2 | (d6 f2) | (e2 d2) c2 !>!c2 | (e4 g4) | (f4 e4) | B4 (F2 G2) |
+[V:1] c2 .e2 .c2 z2 | g2 d2 (a2 g2) | g2 e2 (a2 g2) | (b2 a2 g2 f2) | (e2 d2 c) z z2 |
+[V:2] E2 .G2 .E2 z2 | (FGBG) (FGBG) | (EGcG) (EGcG) | (FGBG) (FGBG) | z (GFG) (E def) |
+[V:1] (FGBG) (FGBG) | (EGcG) (EGcG) | (FGBG) (FGBG) | (EGFG) E2 z2 | (d2 g2 a2 ^f2 |
+[V:2] g2 d2 (a2 g2) | g2 e2 (a2 g2) | (g2 f2 e2 d2) | !>!c2 !>!B2 !>!c2 z2 | z2 B2 (c4 |
+[V:1] g) z (d2 e2 d2) | z2 B2 (c4 | B) z (a2 g2 f2) | (e6 g2) | (f2 e2) d2 z2 | (f6 a2) |
+[V:2] B) z z2 z4 | (d2 g2 a2 ^f2 | g) z (=f2 e2 d2) | (c6 e2) | (d2 c2) B2 !>!G2 | (d6 f2) |
+[V:1] (g2 f2) e2 z2 | (c'4 b4) | (a4 g4) | (f2 e2) (d2 B2) | c z e2 (a3 g) |
+[V:2] (e2 d2) c2 !>!c2 | (e4 g4) | (f4 e4) | B4 (F2 G2) | E (G.c) .G .f.G.G.e |
+[V:1] f2 g2 (e'3 d') | e2 g2 (d'3 c') | b2 (b2 a2) (a2 |
+[V:2] z (GB) .d .g.G.G.f | z (Ge) .e .f.G.G.e | dGdG fGfG |
+[V:1] g) (G.c) .G .f.G.G.e | z (GB) .d .g.G.G.f | z (Gc) .e .f.G.G.e | gGfG eGdG |
+[V:2] e z e2 (a3 g) | f2 g2 (e'3 d') | e2 g2 (d'3 c') | (b2 a2 g2 f2) |
+[V:1] c z e>f (g4 | g2) f>g (a4 | a2) g>a (b4 | b)>c' b>a g>f e>d |
+[V:2] e z z2 z2 B>c | (d4 d2) c>d | (e4 e2) d>e | f>a g>f e>f e>d |
+[V:1] c z e>f (g4 | g2) f>g (a4 | a2) g>a (b4 | b)>c' b>a g>f e>d ||
+[V:2] e z z2 z2 B>c | (d4 d2) c>d | (e4 e2) d>e | f>a g>f e>A G>F ||
+[V:1] [Q:1/4=126]"^Allegro".c z .e z (a2 g) z | (a2 g) z .c' z .a z | (c'2 b) z (a2 g2) | .b z .a z .g z .f z | !>!e (GcG) (EGcG) |
+[V:2] [Q:1/4=126](EGcG) (EGcG) | (EGcG) (EGcG) | (FGFG) (FGFG) | (FGFG) (FGFG) | .c z .e z (a2 g) z |
+[V:1] (EGcG) (EGcG) | (FGFG) (FGFG) | (FGFG) (FGFG) | E .e'.d'.c' .b z (f2 | e) .e'.d'.c' .b z (f2 |
+[V:2] (a2 g) z .c' z .a z | (c'2 b) z (a2 g2 | ^f2) g2 a2 b2 | .c' z (G2 =F) .g.a.b | .c' z (G2 =F) .g.a.b |
+[V:1] e) .g.a.b .c'.g.a.b | .c'.g.a.b .c'.g.a.b | !>!c'2 z2 !>!e'2 z2 | !>!c'2 z2 !>!e'2 z2 | !fermata!c'4 !fermata!z4 |]
+[V:2] .c' z .f.f !>!e2 .f.f | !>!e2 .f.f !>!e2 .f.f | !>!c2 z2 !>!g2 z2 | !>!c2 z2 !>!g2 z2 | !fermata!c4 !fermata!z4 |]
+`,fixed:true},
+{id:'gar2',title:'Gariboldi · Dúo fácil Nº 2',abc:`X:1
+T:Gariboldi · Dúo fácil Nº 2
+M:2/4
+L:1/8
+Q:1/4=120
+K:F
+%%staves {1 2}
+V:1 clef=treble name="Flauta 1"
+V:2 clef=treble name="Flauta 2"
+[V:1] "^Allegro"a2 | a2 a2 | g2 f2 | e2 d2 | c z b2 | b2 a2 | g2 a2 | f z .a z | .f z a2 | a2 g2 |
+[V:2] c2 | c2 c2 | B2 A2 | G2 F2 | E z d2 | d2 c2 | B2 c2 | A z .c z | .A z c2 | c2 ^c2 |
+[V:1] g2 f2 | f2 e2 | d z (ef) | (egfe | dfed) | c z .e z | .c z c'2 | (d'2 c'2 |
+[V:2] ^c2 d2 | d2 A2 | F z z2 | z (=BAG | F)(AGF | E) z .G z | .E z z2 | (EBcB) |
+[V:1] b2 g2) | (a4 | f) z c'2 | (d'2 c'2 | b2 g2) | (a4 | f) (A^cA) | (GA^cA) |
+[V:2] (EBcB) | (FAcA) | (FAcA) | (EBcB) | (EBcB) | (FAcF) | A z a2 | a2 a2 |
+[V:1] (GA^cA) | (FAdA) | (FAdA) | (Gcec) | (^FcG=f) | (e4 | e) z a2 | a2 a2 | g2 f2 |
+[V:2] b2 a2 | a2 a2 | d'2 d'2 | c'2 g2 | a2 =b2 | (c'4 | c') z c2 | c2 c2 | B2 A2 |
+[V:1] e2 d2 | c z b2 | b2 a2 | g2 a2 | f z .a z | .f z a2 | a2 g2 | g2 f2 | f2 e2 | d z (ef |
+[V:2] G2 F2 | E z d2 | d2 c2 | B2 c2 | A z .c z | .A z c2 | c2 ^c2 | ^c2 d2 | d2 A2 | F z (GA |
+[V:1] g) .^f.g.a | .b.c'.d'.e' | (!>!f'3 e') | d'c'ba | (c'3 b) | .a.g.f.e | z .c.A.c | .A.c.A.c |
+[V:2] B) .A.B.c | .d.c.B.c | .A.c.A.c | .A.c.A.c | .B.c.B.c | .B.c.B.c | (!>!f'3 e') | d'c'ba |
+[V:1] .B.c.B.c | .B.c.B.c | .A (ad') (d' | ^c') (ad') (d' | ^c') z (F2 | E) z (F2 | E) z z !>!a | !>!a!>!a!>!a!>!a |
+[V:2] (c'3 b) | .a.g.f.e | f z (f2 | e) z (f2 | e) (Ad) (d | ^c) (Ad) (d | ^c) z z !>!c | !>!^c!>!c!>!c!>!c |
+[V:1] !>!a z z !>!^c' | !>!^c'!>!c'!>!c'!>!c' | !>!^c'2 z2 | (=c4 | d4 | e4) | z4 | z2 a2 | a2 a2 | g2 f2 | e2 d2 |
+[V:2] !>!^c z z !>!e | !>!e!>!e!>!e!>!e | !>!e2 z2 | (c4 | =B4 | _B4) | z4 | z2 c2 | c2 c2 | B2 A2 | G2 F2 |
+[V:1] c z b2 | b2 a2 | g2 a2 | f z .a z | .f z a2 | a2 g2 | g2 f2 | f2 e2 | d z (ef |
+[V:2] E z d2 | d2 c2 | B2 c2 | A z .c z | .A z c2 | c2 ^c2 | ^c2 d2 | d2 A2 | F z (GA |
+[V:1] g) .^f.g.a | .b.c'.d'.e' | f'2 z .c' | (c'd') .c'.g | (c'3 a) | (ag) .d.e | .f z z2 | .B.c.B.c |
+[V:2] B) .A.B.c | .d.c.B.c | .A.c.A.c | .B.c.B.c | .A.c.A.c | .B.c.B.c | .G.B.G.c' | (c'd') .c'.g |
+[V:1] .A.c.A.c | .B.c.B.c | .A.a (d'c') | .e.g (d'c') | .f.a (d'c') | .e.g (d'c' | f2) !>!a2 | !>!f4 |]
+[V:2] (c'3 a) | (ag) .d.e | .f.c.A.c | .B.c.B.c | .A.c.A.c | .B.c.B.c | A2 !>!c2 | !>!A4 |]
+`,fixed:true},
+{id:'gar3',title:'Gariboldi · Dúo fácil Nº 3',abc:`X:1
+T:Gariboldi · Dúo fácil Nº 3
+M:C
+L:1/8
+Q:1/4=76
+K:D
+%%staves {1 2}
+V:1 clef=treble name="Flauta 1"
+V:2 clef=treble name="Flauta 2"
+[V:1] "^Andante mosso"z2 z A (dfba) | (g8 | f2) (b2 e2 a2 | d2) (e2 f2 e2) | d2 z F (Adfb) |
+[V:2] z8 | z (A^GA ^AB=c^c | d2) (d2 c2 =c2 | B2) _B2 (A4 | F2) z2 z (FAd) |
+[V:1] (a2 g) A (cegc') | (b2 a) .a .d'.d'.c'.c' | .b.b.a.a .g.g.f.f | (e2 a) z z (FAd) | (c2 c) z z (Ace) |
+[V:2] (c2 c) z z (Ace) | (f2 f) .f .f.f.e.e | .d.d.c.c .e.e.d.d | (c2 c) F (Adfb) | (a2 g) A (cegc') |
+[V:1] (f2 f) .f .f.f.a.a | .g.g.^d.d .e.e.=d.A | F z z2 z (fba) | (a3 g) e (gc'b) | (b3 a) f (d'c'b) |
+[V:2] (b2 a) .a .d'.d'.c'.c' | .b.b.a.a .g.g.f.e | d (AFAF AFA) | (GAGA GAGA) | (FAFA dAFA) |
+[V:1] (c'2 b2 a2 g2) | (f4 f) (AFA) | (GAGA GAGA) | (FAFA dAFA) | (cABA dA) !>!G2 |
+[V:2] (GAeA GAcA) | (dAdA d) (fba) | (a3 g) e (gc'b) | (b3 a) f (d'c'b) | a2 g2 (fgea) |
+[V:1] F2 z2 (b4 | a2) z2 (e'4 | d'2) z2 (B4 | A2) z2 (c4 | d2) z2 (c4 |
+[V:2] .d.d.d.d (dg).g.g | (df).f.f (dg).g.g | (df).f.f (DG).G.G | (DF).F.F (DG).G.G | (DF).F.F (DG).G.G |
+[V:1] d2) z2 (c4 | d) z (.d2 .d2 .d2) | d2 z2 f2 z2 | d2 !fermata!z A (dfba) | (g8 |
+[V:2] (DF).F.F (DG).G.G | F z (.F2 .F2 .F2) | F2 z2 A2 z2 | F2 !fermata!z z z4 | z (A^GA ^AB=c^c |
+[V:1] f2) (b2 e2 a2 | d2) (e2 f2 e2) | d2 z F (Adfb) | (a2 g) A (cegc') | (b2 a) .a .d'.d'.c'.c' |
+[V:2] d2) (d2 c2 =c2 | B2) _B2 (A4 | F2) z2 z (FAd) | (c2 c) z z (Ace) | (f2 f) .f .f.f.e.e |
+[V:1] .b.b.a.a .g.g.f.f | (e2 a) z z (FAd) | (c2 c) z z (Ace) | (f2 f) .f .f.f.a.a | .g.g.^d.d .e.e.=d.A |
+[V:2] .d.d.c.c .e.e.d.d | (c2 c) F (Adfb) | (a2 g) A (cegc') | (b2 a) .a .d'.d'.c'.c' | .b.b.a.a .g.g.f.e |
+[V:1] F2 z2 (=c'4 | b4) (^c'4 | d'4) (=c'4 | b4) (^c'4 | d'2) z2 (abae) |
+[V:2] d AFA DAFA | DBGB DAGA | DAFA DAFA | DBGB DAGA | DAFA DAGA |
+[V:1] (a2 a) z (efef | d2) z2 (abae) | (a2 a) z (efef | d2) z2 (c'2 b>a) |
+[V:2] DAFA DAGA | DAFA DAGA | DAFA DAGA | DAFA DAGA |
+[V:1] (a2 d') z (c'2 b>a) | (a2 d') z (c2 B>A) | (A2 d) z (c2 B>c) | (e8 | d4) !fermata!z4 |]
+[V:2] DAFA DAGA | DAFA (G4 | F4) G4 | z (AGA _BAGA | F4) z4 |]
+`,fixed:true},
+{id:'gar4',title:'Gariboldi · Dúo fácil Nº 4',abc:`X:1
+T:Gariboldi · Dúo fácil Nº 4
+M:3/4
+L:1/8
+Q:1/4=104
+K:G
+%%staves {1 2}
+V:1 clef=treble name="Flauta 1"
+V:2 clef=treble name="Flauta 2"
+[V:1] "^Allegro cantabile"(d2 | b2) (b2 a2 | g2) (f2 g2) | (a2 b2 c'2) | (d'4 e'2) | (d'2 c'2 a2) |
+[V:2] z2 | dD dD cD | BD AD BD | FD GD AD | BD BD cD | BD AD FD |
+[V:1] (c'2 b2 a2) | (g2 f2 g2) | a4 z2 | dD dD cD | BD AD BD | FD GD AD |
+[V:2] eD dD cD | BD AD BD | cDDD (d2 | b2) (b2 a2 | g2) (f2 g2) | (a2 b2 c'2) |
+[V:1] BD BD !>!F2 | (EFEFEF) | (DFDFDB) | (^A4 F2) | (D2 D) z z2 | (e'2 d'2 c'2) | (b2 a2 g2) |
+[V:2] (d'4 e'2) | d'2 ^c'2 d'2 | =c'2 b2 d'2 | (fe) d2 ^c2 | (.B.B.B.B.B.B) | (DFAcAF) | (DGBdBG) |
+[V:1] (f2 e2 d2) | (e4 d2) | (e'2 d'2 c'2) | (b2 a2 g2) | (g2 f2 g2) | (a2 a) z z2 | (GAGAGA) |
+[V:2] (DFAcAF) | (DGBdBG) | (DFAcAF) | (EGBeBG) | ^c6 | (=c2 c) z a2 | (b2 a2) a2 |
+[V:1] (FAFAFA) | (GAGAGA) | FAF z a2 | (b2 a2) a2 | (b2 a2) a2 | (.^c'.b.a.g.f.e) |
+[V:2] (b2 a2) a2 | (^c'b) (a2 b2) | (a2 a) (AFA) | (GAGAGA) | (FAFAFA) | (GAGAGA) |
+[V:1] !fermata!.d (efga^a) | b2 (b2 =a2 | g2) (f2 g2) | (a2 b2 c'2) | (d'4 e'2) | (d'2 c'2 a2) |
+[V:2] F2 z2 z2 | dD dD cD | BD AD BD | FD GD AD | BD BD cD | BD AD FD |
+[V:1] (c'2 b2 a2) | (g2 f2 g2) | a4 z2 | dD dD cD | BD AD BD |
+[V:2] eD dD cD | BD AD BD | cDDD (d2 | b2) (b2 a2 | g2) (f2 g2) |
+[V:1] FD GD AD | BD BD !>!B2 | cE AE AE | dD cD BD | (c6 |
+[V:2] (a2 b2 c'2) | (d'4 ^d'2) | (e'2 =d'2 c'2) | (b2 a2 g2) | (f2 e2 f2) |
+[V:1] B) .b.a.g.f.e | .d.e.d.e.d.e | .d .b.a.g.f.e | .d.e.f.g.a.b | .g z z2 z2 | (c6 | B) z z2 z2 |
+[V:2] g z z2 z2 | (c6 | B) z z2 z2 | (c6 | B) .b.a.g.f.e | .d.e.d.e.d.e | .d .b.a.g.f.e |
+[V:1] (c6 | B) .B .B.d.d.B | .B.d.d.B.B.d | .d .d .d.g.g.d | .d.g.g.d.d.g | .g .g .g.b.b.g |
+[V:2] .d.e.d.c.B.A | .G .G .G.B.B.G | .G.B.B.G.G.B | .B .B .B.d.d.B | .B.d.d.B.B.d | .d .d .d.g.g.d |
+[V:1] .g.b.b.g.g.b | .b.d'.c'.b.a.g | .f.e.d.c.B.A | .G .B .B.d.d.B | .B.d.d.B.B.d | .d .d .d.g.g.d |
+[V:2] .d.g.g.d.d.g | .g z z2 z2 | (d6 | B) .G .G.B.B.G | .G.B.B.G.G.B | .B .B .B.d.d.B |
+[V:1] .d.g.g.d.d.g | .g .g .g.b.b.g | .g.b.b.g.g.b | .b.d'.c'.b.a.g | .f.e.d.c.B.A | .G z !>!g2 !>!b2 | !>!g4 z2 |]
+[V:2] .B.d.d.B.B.d | .d .d .d.g.g.d | .d.g.g.d.d.g | .g z z2 z2 | (d6 | B) z !>!B2 !>!d2 | !>!B4 z2 |]
+`,fixed:true},
+{id:'gar5',title:'Gariboldi · Dúo fácil Nº 5',abc:`X:1
+T:Gariboldi · Dúo fácil Nº 5
+M:3/8
+L:1/8
+Q:3/8=66
+K:Bb
+%%staves {1 2}
+V:1 clef=treble name="Flauta 1"
+V:2 clef=treble name="Flauta 2"
+[V:1] "^Allegro"(FB).d | (g2 f) | (DF).B | (e2 d) | (c2 =B) | (c2 d) | (cBe | d) z z | (FB).d | (g2 f) |
+[V:2] z3 | z (ed) | z3 | z (cB) | (EF).F | (EF).F | (DFG | F).B.d | z3 | z (ed) |
+[V:1] (DF).B | (e2 d) | (cd).e | (fg).a | (gf).d' | !>!b2 z | !>!c'2 z | !>!b2 z | (a2 g) | (f=e).f | (g2 a) |
+[V:2] z3 | z (cB) | (EF).F | (EF).F | (Dd).B | !>!d2 z | .=E.c.c | .=E.c.c | .F.c.c | .A.c.c | .=E.c.c |
+[V:1] (b2 d') | (c'3 | c') z z | .=E.c.c | .=E.c.c | .F.A.A | .A.c.c | .=E.B.B | .=E.B.B | .A z z | z3 |
+[V:2] .=E.c.c | (Ac).c | (dc).c | !>!c'2 z | !>!b2 z | (a2 g) | (f=e).f | (ga).b | (a2 g) | (.f.f.f | .f.f.f) |
+[V:1] (FB).d | (g2 f) | (DF).B | (e2 d) | (c2 =B) | (c2 d) | (cBe | d) z z | (FB).d | (g2 f) | (DF).B |
+[V:2] z3 | z (ed) | z3 | z (cB) | (EF).F | (EF).F | (DFG | F).B.d | z3 | z (ed) | z3 |
+[V:1] (e2 d) | (cd).e | (fg).a | (gf).d' | !>!b z z | .E.G.B | .E.G.B | .D._A.B | .D._A.B | (c=Bc | FGA |
+[V:2] z (cB) | (EF).F | (EF).F | (Dd).B | !>!d2 z | (b2 g) | (g2 e) | (b2 f) | (f2 d) | (edc | gfe |
+[V:1] B) (de | fg_a) | (b2 g) | (g2 e) | (b2 f) | (f2 d) | (efg) | (g2 f) | .e.g.b | .e'2 z | (FB).d |
+[V:2] d) (BA | _AGF) | .E.G.B | .E.G.B | .D._A.B | .D._A.B | .G.B.G | .B (D_A) | (G3 | G3) | z3 |
+[V:1] (g2 f) | (DF).B | (e2 d) | (c2 =B) | (c2 d) | (cBe | d) z z | (FB).d | (g2 f) | (DF).B |
+[V:2] z (ed) | z3 | z (cB) | (EF).F | (EF).F | (DFG | F).B.d | z3 | z (ed) | z3 |
+[V:1] (e2 d) | (cd).e | (fg).a | b2 z | (._a.b.a) | (.g.^f.g) |
+[V:2] z (cB) | (EF).F | (EF).F | (DF).F | (.d.d.d) | (.e.e.e) |
+[V:1] (.=a.g.a) | b2 z | (.d.d.d) | (.e.e.e) | (.f.f.f) |
+[V:2] (.f.f.f) | (df).f | (._a.b.a) | (.g.^f.g) | (.a.g.a) |
+[V:1] .d/(d'/c'/b/a/g/ | f/g/f/e/d/c/ | B) z z | (A2 F | D/)(d'/c'/b/a/g/ | f/g/f/e/d/c/ |
+[V:2] .b z z | (A2 F | D/)(d'/c'/b/a/g/ | f/g/f/e/d/c/ | B) z z | (A2 F |
+[V:1] B) z z | (A2 F | D) Bd | fdf | bBd | fdf | b z !fermata!z |]
+[V:2] D/)(d'/c'/b/a/g/ | f/g/f/e/d/c/ | B) BF | DBF | dBF | DBF | d z !fermata!z |]
+`,fixed:true},
+{id:'gar6',title:'Gariboldi · Dúo fácil Nº 6',abc:`X:1
+T:Gariboldi · Dúo fácil Nº 6
+M:C
+L:1/8
+Q:1/4=88
+K:A
+%%staves {1 2}
+V:1 clef=treble name="Flauta 1"
+V:2 clef=treble name="Flauta 2"
+[V:1] "^Moderato"(ce).e.e | (df).f.f (Bd).d.d | (ce).e.e (Ac).c.c | (Bd).d.d (Ge).e.e |
+[V:2] (Ac).c.c | (Bd).d.d (GB).B.B | (Ac).c.c (FA).A.A | (GB).B.B (Ee).e.e |
+[V:1] c2 z2 (ac').c'.c' | (bd').d'.d' (gb).b.b | (ac').c'.c' (fa).a.a | (gb).b.b (ee').e'.e' |
+[V:2] A2 z2 (ce).e.e | (df).f.f (Bd).d.d | (ce).e.e (Ac).c.c | (Bd).d.d (Gd).d.d |
+[V:1] !>!c'2 z2 (.c'2 .c'2) | !>!b4 (.d'2 .d'2) | !>!c'4 b2 a2 | .b2 (b2 g2) (g2 |
+[V:2] .A.e.c.e .A.e.c.e | .G.e.d.e .G.e.B.e | .A.e.c.e .A.e.c.e | .D.B.F.B .E.d.B.d |
+[V:1] a) .e.c.e .A.e.c.e | .G.e.d.e .G.e.B.e | .A.e.c.e .A.e.c.e | .D.B.F.B .E.d.B.d |
+[V:2] .c z z2 (.c'2 .c'2) | !>!b4 (.d'2 .d'2) | !>!c'4 b2 a2 | .b2 (b2 g2) (g2 |
+[V:1] (c2 c) z (.e2 .e2) | d4 (.e2 .e2) | d4 (.d2 .d2) | (c2 e) z (d2 e) z |
+[V:2] (a2 a) z (=GAGA) | (FAFA) (=GAGA) | (FAFA) (=FAFA) | (Ec).c.c (BG).G.G |
+[V:1] (c2 c) z (=GAGA) | (FAFA) (=GAGA) | (FAFA) (=FAFA) | (Ec).c.c (BG).G.G |
+[V:2] (A2 A) z (.e2 .e2) | d4 (.e2 .e2) | d4 (.d2 .d2) | (c2 e) z (d2 e) z |
+[V:1] A2 z2 (ce).e.e | (df).f.f (Bd).d.d | (ce).e.e (Ac).c.c | (Bd).d.d (Ge).e.e |
+[V:2] c2 z2 (Ac).c.c | (Bd).d.d (GB).B.B | (Ac).c.c (FA).A.A | (GB).B.B (Ee).e.e |
+[V:1] c2 z2 (ac').c'.c' | (bd').d'.d' (gb).b.b | (ac').c'.c' (fa).a.a | (gb).b.b (ee').e'.e' |
+[V:2] A2 z2 (ce).e.e | (df).f.f (Bd).d.d | (ce).e.e (Ac).c.c | (Bd).d.d (Gd).d.d |
+[V:1] !>!c'2 z2 (.c'2 .c'2) | !>!b4 (.d'2 .d'2) | !>!c'4 b2 a2 | .b2 (b2 g2) (g2 |
+[V:2] .A.e.c.e .A.e.c.e | .G.e.d.e .G.e.B.e | .A.e.c.e .A.e.c.e | .D.B.F.B .E.d.B.d |
+[V:1] a) .e.c.e .A.e.c.e | .G.e.d.e .G.e.B.e | .A.e.c.e .A.e.c.e | .D.B.F.B .E.d.B.d |
+[V:2] .c z z2 (.c'2 .c'2) | !>!b4 (.d'2 .d'2) | !>!c'4 b2 a2 | .b2 (b2 g2) (g2 |
+[V:1] c .c'.b.a z .d'.c'.b | z .c'.b.a z .d'.c'.b | e'3 e' (e'd').c'.b | .a (e^de) (c'3 b) |
+[V:2] a) .e.c.e .G.e.d.e | .A.e.c.e .G.e.d.e | !>!.=G.e.c.e !>!F.d !>!.=F.d | !>!E.c.B.c !>!E.d.^G.d |
+[V:1] a .e.c.e .G.e.d.e | .A.e.c.e .G.e.d.e | !>!.=G.e.c.e !>!F.d !>!.=F.d |
+[V:2] c .c'.b.a z .d'.c'.b | z .c'.b.a z .d'.c'.b | e'3 e' (e'd').c'.b |
+[V:1] !>!E.c.A.c !>!E.d.^G.d | c .e.c'.b .a.e.c'.b | .a.e.c'.b .a.e.c'.b | .a z !>!a2 !>!a2 !fermata!z2 |]
+[V:2] .a (e^de) (c'3 b) | a .E.e.d .c.E.e.d | .c.E.e.d .c.E.e.d | .c z !>!c2 !>!c2 !fermata!z2 |]
+`,fixed:true}];
 
 // ---------- Utilidades ----------
 const $=id=>document.getElementById(id);
@@ -195,8 +397,8 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 let lib=LS.get('atril-lib',[]);
 const st=Object.assign({names:false,metro:true,count:true,solo:false,cur:'n4',bpmF:{}},LS.get('atril-st',{}));
 const save=()=>LS.set('atril-st',{names:st.names,metro:st.metro,count:st.count,solo:st.solo,cur:st.cur,bpmF:st.bpmF});
-const scores=()=>[BUILTIN,...lib];
-const curScore=()=>scores().find(s=>s.id===st.cur)||BUILTIN;
+const scores=()=>[BUILTIN,...DUOS,...lib];
+const curScore=()=>scores().find(x=>x.id===st.cur)||BUILTIN;
 const SOLF=['Do','Re','Mi','Fa','Sol','La','Si'],NAT=[0,2,4,5,7,9,11];
 const BEAT={0.125:'♪',0.1875:'♪.',0.25:'♩',0.375:'♩.',0.5:'𝅗𝅥',0.75:'𝅗𝅥.'};
 
@@ -225,7 +427,12 @@ function analyze(abc){
   const meterLen=mf.num/mf.den||1,beatLen=visual.getBeatLength?visual.getBeatLength():.25;
   const hasQ=/^Q:/m.test(abc),bpm0=hasQ?Math.round(visual.getBpm()):80;
   const T=[];EV.forEach((ev,v)=>ev.forEach(e=>T.push({s:e.s,v,e})));
-  for(let t=0;t<total-1e-6;t+=beatLen){const r=t/meterLen;T.push({s:t,click:true,acc:Math.abs(r-Math.round(r))<1e-6})}
+  {const all=[].concat(...EV).sort((a,b)=>a.s-b.s),inst=[];for(const e of all)if(!inst.length||inst[inst.length-1].m!==e.m)inst.push({m:e.m,s:e.s});
+   const nb=Math.max(1,Math.round(meterLen/beatLen));
+   inst.forEach((it,i)=>{const end=i+1<inst.length?inst[i+1].s:total,len=end-it.s;if(len<=1e-9)return;
+     const ref=(inst[i+1]&&inst[i+2]?inst[i+2].s-inst[i+1].s:(i>0?it.s-inst[i-1].s:len))||len;
+     const nl=Math.max(1,Math.min(nb,Math.round(nb*len/ref))),bd=len/nl,full=nl===nb;
+     for(let j=0;j<nl;j++)T.push({s:it.s+j*bd,click:true,acc:full&&j===0})})}
   T.sort((a,b)=>a.s-b.s||(a.click?-1:1));
   const title=(abc.match(/^T:(.*)$/m)||[])[1];
   return {visual,NV:EV.length,EV,INFO,T,total,beatLen,meterLen,bpm0,NM,mf,title,ids:voiceIds(abc),warn:visual.warnings||[]};

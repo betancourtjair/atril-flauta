@@ -2,7 +2,7 @@
 
 Página web para practicar partituras de flauta transversa: las escuchas y tocas al mismo tiempo.
 
-- Incluye el **Ejercicio melódico Nº 4** (dúo, Andantino 6/8) ya transcrito.
+- Incluye ya transcritos el **Ejercicio melódico Nº 4** (dúo, Andantino 6/8) y los **Six Duos Faciles op. 145 de Giuseppe Gariboldi** (1833–1905, dominio público) para dos flautas.
 - Eliges qué voz escuchar y cuál seguir. La nota que suena se pinta y la partitura avanza sola.
 - Tempo ajustable, metrónomo, cuenta de entrada, bucle por compases y nombres de notas (Do, Re, Mi…).
 - **Escribir partituras** en notación ABC, con vista previa en vivo.
