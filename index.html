@@ -69,6 +69,7 @@ main{max-width:1240px;margin:auto;padding:14px max(2vw,8px) 40px}
 .ed details code{color:var(--ink);background:var(--paper);padding:0 4px;border-radius:4px}
 .ed ul{margin:6px 0;padding-left:18px}
 .note{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:8px;padding:10px 14px;font-size:15px;margin:8px 0 0}.note a{color:inherit;font-weight:600}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 12px}.cfg label{margin:6px 0 0}.cfg input,.cfg select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}.note summary{cursor:pointer}
 .msg{font-size:14px;margin-top:8px;min-height:1.5em}
 .msg.err{color:var(--err)}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute);margin-top:6px}
@@ -129,9 +130,20 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
  <div class="ed-in">
   <h2 id="edT">Escribir partitura</h2>
   <div id="impBox">
-    <div class="drop" id="drop">Arrastra aquí un <b>PDF</b> o una <b>foto</b> de la partitura, o <label style="display:inline;margin:0"><u style="cursor:pointer">elige un archivo</u><input type="file" id="file" accept="application/pdf,image/*" hidden></label>. Claude la lee y la convierte en notas que puedes escuchar y corregir.</div>
+    <div class="drop" id="drop">Arrastra aquí un <b>PDF</b>, una <b>foto</b> o un archivo <b>MusicXML</b> (.musicxml, .xml, .mxl), o <label style="display:inline;margin:0"><u style="cursor:pointer">elige un archivo</u><input type="file" id="file" accept="application/pdf,image/*,.musicxml,.xml,.mxl" hidden></label>.</div>
     <div class="thumbs" id="thumbs"></div>
-    <p class="note" id="noAi" hidden>La lectura de PDF y fotos usa a Claude, así que solo funciona en la versión que abres dentro de Claude: <a href="https://claude.ai/artifact/B653qdPqBpihQoriDnEFnU">abrir el atril en Claude</a>. Aquí puedes escribir la partitura a mano en el editor de abajo.</p>
+    <details class="note" id="aiCfg">
+      <summary id="aiCfgS"><b>Lectura de PDF y fotos</b></summary>
+      <p id="aiCfgTxt" style="margin:6px 0">Para leer un PDF o una foto la página usa un modelo de IA con tu propia clave. La clave se guarda solo en este navegador y se envía directo al proveedor que elijas. Los archivos <b>MusicXML</b> no necesitan clave: se convierten aquí mismo.</p>
+      <div class="cfg">
+        <label>Proveedor<select id="prov"><option value="gemini">Google Gemini (tiene nivel gratuito)</option><option value="openai">OpenAI</option><option value="azure">Azure OpenAI</option></select></label>
+        <label>Clave de API<input type="password" id="key" autocomplete="off" placeholder="Pega aquí tu clave"></label>
+        <label>Modelo<input type="text" id="model"></label>
+        <label class="az">Endpoint de Azure<input type="text" id="azEnd" placeholder="https://tu-recurso.openai.azure.com"></label>
+        <label class="az">Deployment<input type="text" id="azDep" placeholder="nombre del deployment"></label>
+      </div>
+      <p class="sub" id="provHelp" style="margin:6px 0 0"></p>
+    </details>
   </div>
   <div class="ed-grid">
    <div>
@@ -140,7 +152,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <textarea id="edAbc" spellcheck="false"></textarea>
     <div class="row" id="aiRow">
       <input type="text" id="aiTxt" placeholder="O descríbela: «escala de Re mayor en negras, 2 octavas»" style="flex:1 1 240px">
-      <button id="aiGo">Crear con Claude</button>
+      <button id="aiGo">Crear con IA</button>
     </div>
     <div class="msg" id="edMsg"></div>
     <details><summary>Guía rápida de ABC</summary>
@@ -164,7 +176,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   </div>
  </div>
 </section>
-<footer>Atril de flauta · las partituras que guardes se quedan en este navegador. Sonido sintetizado tipo flauta.</footer>
+<footer>Atril de flauta · creado por Jair Betancourt · las partituras que guardes se quedan en este navegador. Sonido sintetizado tipo flauta.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/abcjs@6.7.2/dist/abcjs-basic-min.js"></script>
 <script>
@@ -415,25 +427,111 @@ $('edSave').onclick=()=>{const abc=$('edAbc').value.trim();if(!/K:/.test(abc)){s
   if(edId){const s=lib.find(x=>x.id===edId);s.title=title;s.abc=abc}else{edId='u'+Date.now().toString(36);lib.push({id:edId,title,abc})}
   LS.set('atril-lib',lib);st.cur=edId;save();fillPick();$('ed').classList.remove('open');loadScore()};
 
-// ---------- Claude (importar y crear) ----------
+// ---------- Importar (MusicXML sin IA; PDF/foto con IA) ----------
 let sample=null,aiAbort=null;
 const RULES=`Output ONLY valid ABC notation (v2.1) inside one \`\`\`abc code block, nothing else.
 Header lines in this order: X:1, T:<title>, M:<meter>, L:<unit, usually 1/8>, Q:<beat>=<bpm> (use the printed tempo; if none, a sensible one), K:<key from the key signature>.
 If there are 2 or more parts/staves, declare each in the header as V:1 clef=treble name="Voz 1", V:2 ... and add %%staves {1 2} (list all), then write the music system by system: each line begins with [V:n] and contains the same measures for every voice. Single part: no V: lines.
 Write exactly the printed notes: pitch with correct octave (C=middle C, c=one octave up, c'=two up, C,=one below), accidentals (^ _ =), durations relative to L, rests (z), ties (-), triplets ((3), repeats (|: :|, [1 [2), final bar |]. Every measure must add up to the meter (except pickup measures). Breath marks as !breath! before the note they follow. No lyrics, no chord symbols, no comments.`;
 function extract(t){const m=t.match(/```(?:abc)?\s*([\s\S]*?)```/);return (m?m[1]:t.replace(/^```(?:abc)?/,'')).trim()}
-async function askClaude(input,images,label){
-  if(!sample)return;aiAbort&&aiAbort.abort();aiAbort=new AbortController();
-  $('aiGo').disabled=true;setMsg(label+'…');
-  try{const r=await sample(input,{images,modelTier:'complex',signal:aiAbort.signal,cache:false,onText:({text})=>{const a=extract(text);if(a){$('edAbc').value=a;setMsg(label+'… ('+a.split('\n').length+' líneas)')}}});
-    const abc=extract(r.text);$('edAbc').value=abc;preview();
-    const t=(abc.match(/^T:(.*)$/m)||[])[1];if(t&&!$('edName').value)$('edName').value=t.trim();
-    if(!$('edMsg').classList.contains('err'))setMsg('Listo. Escúchala y compárala con el original; puedes corregir cualquier nota aquí mismo antes de guardar.')}
-  catch(e){if(e.name==='AbortError')return;setMsg(e.code==='rate_limited'?'Claude está ocupado; intenta en un minuto.':e.code==='not_granted'?'No se dio permiso para usar a Claude en esta página.':'No se pudo procesar: '+(e.message||e),true)}
+
+// --- proveedores con clave propia (fuera de Claude) ---
+const AIC=Object.assign({prov:'gemini',key:'',model:'',azEnd:'',azDep:''},LS.get('atril-ai',{}));
+const DEFM={gemini:'gemini-2.5-flash',openai:'gpt-4.1',azure:''};
+const HELP={gemini:'Saca una clave gratis en aistudio.google.com → Get API key.',openai:'Saca tu clave en platform.openai.com → API keys (de pago por uso).',azure:'Usa un deployment con visión (p. ej. gpt-4o / gpt-4.1). El recurso debe permitir llamadas desde el navegador (CORS).'};
+const aiReady=()=>!!sample||(!!AIC.key&&(AIC.prov!=='azure'||(AIC.azEnd&&AIC.azDep)));
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b)});
+async function provAsk(prompt,images,signal){
+  const imgs=await Promise.all((images||[]).map(b64)),model=AIC.model||DEFM[AIC.prov];let res,j;
+  if(AIC.prov==='gemini'){
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':AIC.key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt},...imgs.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}}))]}]})});
+    j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.error?.message||('HTTP '+res.status));
+    return (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')}
+  const content=[{type:'text',text:prompt},...imgs.map(d=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+d}}))];
+  let url,headers={'Content-Type':'application/json'},body={messages:[{role:'user',content}]};
+  if(AIC.prov==='openai'){url='https://api.openai.com/v1/chat/completions';headers.Authorization='Bearer '+AIC.key;body.model=model}
+  else{url=AIC.azEnd.replace(/\/+$/,'')+`/openai/deployments/${encodeURIComponent(AIC.azDep)}/chat/completions?api-version=2024-10-21`;headers['api-key']=AIC.key}
+  res=await fetch(url,{method:'POST',signal,headers,body:JSON.stringify(body)});
+  j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.error?.message||('HTTP '+res.status));
+  return j.choices?.[0]?.message?.content||''}
+async function askAI(input,images,label){
+  if(!aiReady()){$('aiCfg').open=true;setMsg('Primero configura un proveedor y tu clave (arriba).',true);return}
+  aiAbort&&aiAbort.abort();aiAbort=new AbortController();$('aiGo').disabled=true;setMsg(label+'…');
+  try{let text;
+    if(sample){const r=await sample(input,{images,modelTier:'complex',signal:aiAbort.signal,cache:false,onText:({text})=>{const a=extract(text);if(a){$('edAbc').value=a;setMsg(label+'… ('+a.split('\n').length+' líneas)')}}});text=r.text}
+    else text=await provAsk(input,images,aiAbort.signal);
+    const abc=extract(text);if(!/K:/.test(abc))throw new Error('la respuesta no trajo una partitura válida');
+    $('edAbc').value=abc;preview();const t=(abc.match(/^T:(.*)$/m)||[])[1];if(t&&!$('edName').value)$('edName').value=t.trim();
+    if(!$('edMsg').classList.contains('err'))setMsg('Listo. Escúchala y compárala con el original; corrige cualquier nota aquí antes de guardar.')}
+  catch(e){if(e.name==='AbortError')return;setMsg(e.code==='rate_limited'?'El servicio está ocupado; intenta en un minuto.':e.code==='not_granted'?'No se dio permiso para usar la IA en esta página.':'No se pudo procesar: '+(e.message||e),true)}
   finally{$('aiGo').disabled=false}}
-$('aiGo').onclick=()=>{const d=$('aiTxt').value.trim();if(!d){$('aiTxt').focus();return}
-  const base=$('edAbc').value.trim();
-  askClaude(`You write sheet music for a transverse flute student.\n${RULES}\n\n`+(base&&base!==TEMPLATE.trim()?`Current score (modify it according to the request):\n${base}\n\n`:'')+`Request (Spanish): ${d}`,undefined,'Claude está escribiendo')};
+$('aiGo').onclick=()=>{const d=$('aiTxt').value.trim();if(!d){$('aiTxt').focus();return}const base=$('edAbc').value.trim();
+  askAI(`You write sheet music for a transverse flute student.\n${RULES}\n\n`+(base&&base!==TEMPLATE.trim()?`Current score (modify it according to the request):\n${base}\n\n`:'')+`Request (Spanish): ${d}`,undefined,'Escribiendo la partitura')};
+
+// --- MusicXML → ABC (sin IA, todo en el navegador) ---
+const KEYM={'-7':'Cb','-6':'Gb','-5':'Db','-4':'Ab','-3':'Eb','-2':'Bb','-1':'F','0':'C','1':'G','2':'D','3':'A','4':'E','5':'B','6':'F#','7':'C#'};
+const KEYm={'-7':'Abm','-6':'Ebm','-5':'Bbm','-4':'Fm','-3':'Cm','-2':'Gm','-1':'Dm','0':'Am','1':'Em','2':'Bm','3':'F#m','4':'C#m','5':'G#m','6':'D#m','7':'A#m'};
+const SHARPS='FCGDAEB';
+function keyAlters(f){const m={};for(let i=0;i<Math.abs(f);i++)m[f>0?SHARPS[i]:SHARPS[6-i]]=f>0?1:-1;return m}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function len(q){const n=Math.round(q*2*48),d=48,g=gcd(n,d),a=n/g,b=d/g;if(!a)return'';return (a===1?'':a)+(b===1?'':b===2?'/':'/'+b)}
+function pitchStr(step,oct){let s=oct>=5?step.toLowerCase():step;if(oct>5)s+="'".repeat(oct-5);if(oct<4)s+=','.repeat(4-oct);return s}
+function xmlToAbc(xml){
+  const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw new Error('el archivo no es MusicXML válido');
+  if(doc.querySelector('score-timewise'))throw new Error('formato timewise no soportado; exporta como MusicXML normal');
+  const q=(el,sel)=>el.querySelector(sel),txt=(el,sel,d='')=>{const x=el&&el.querySelector(sel);return x?x.textContent.trim():d};
+  const title=txt(doc,'work-title')||txt(doc,'movement-title')||'Partitura importada';
+  let meter='4/4',key='C',fifths=0,tempo=0;const voices=[];const breaks=new Set();
+  doc.querySelectorAll('part').forEach((part,pi)=>{
+    let div=1,kf=0,clef='treble';const vmap=new Map();const measures=[...part.querySelectorAll(':scope>measure')];
+    measures.forEach((ms,mi)=>{
+      const pr=q(ms,'print');if(pr&&pr.getAttribute('new-system')==='yes'&&pi===0)breaks.add(mi);
+      const pre=[];
+      for(const at of ms.querySelectorAll(':scope>attributes')){
+        if(q(at,'divisions'))div=+txt(at,'divisions')||1;
+        if(q(at,'key')){kf=+txt(at,'key fifths')||0;const k=(txt(at,'key mode')==='minor'?KEYm:KEYM)[kf]||'C';if(mi===0&&pi===0){fifths=kf;key=k}else if(mi>0)pre.push(`[K:${k}]`)}
+        if(q(at,'time')){const t=txt(at,'time beats')+'/'+txt(at,'time beat-type');if(mi===0&&pi===0)meter=t;else if(mi>0)pre.push(`[M:${t}]`)}
+        if(q(at,'clef sign')&&mi===0)clef=txt(at,'clef sign')==='F'?'bass':'treble'}
+      const snd=ms.querySelector('sound[tempo]');if(snd&&!tempo)tempo=Math.round(+snd.getAttribute('tempo'));
+      const acc={},ka=keyAlters(kf),cur={};
+      for(const n of ms.querySelectorAll(':scope>note,:scope>forward')){
+        const v=txt(n,'voice','1');if(!vmap.has(v))vmap.set(v,{clef,ms:[]});const V=vmap.get(v);
+        V.ms[mi]=V.ms[mi]||{pre:pre.join(''),ev:[]};const ev=V.ms[mi].ev;
+        if(n.tagName==='forward'){ev.push({s:'z'+len((+txt(n,'duration')||0)/div)});continue}
+        if(q(n,'grace')||q(n,'cue'))continue;
+        let d=(+txt(n,'duration')||0)/div;const tm=q(n,'time-modification');let tup='';
+        if(tm){const a=+txt(tm,'actual-notes'),b=+txt(tm,'normal-notes');d=d*a/b;if(n.querySelector('notations tuplet[type=start]'))tup='('+a}
+        let s;
+        if(q(n,'rest'))s='z';
+        else{const st=txt(n,'pitch step'),oc=+txt(n,'pitch octave'),al=Math.round(+txt(n,'pitch alter','0'));const k=st+oc;
+          const curA=k in acc?acc[k]:(ka[st]||0);let a='';if(al!==curA){a=al===2?'^^':al===1?'^':al===-1?'_':al===-2?'__':'=';acc[k]=al}
+          s=a+pitchStr(st,oc)}
+        const tie=!q(n,'rest')&&n.querySelector('tie[type=start]')?'-':'';
+        if(q(n,'chord')&&ev.length&&!q(n,'rest')){const last=ev[ev.length-1];last.chord=(last.chord||[last.p]);last.chord.push(s);continue}
+        ev.push({p:s,d,tup,tie})}
+    });
+    [...vmap.keys()].sort().forEach(k=>voices.push({clef:vmap.get(k).clef,ms:vmap.get(k).ms,n:measures.length}));
+  });
+  if(!voices.length)throw new Error('no encontré notas en el archivo');
+  const NMx=Math.max(...voices.map(v=>v.n)),multi=voices.length>1;
+  const meas=(v,i)=>{const m=v.ms[i];if(!m)return 'z'+len(eval(meter)*4);return m.pre+m.ev.map(e=>e.s?e.s:(e.tup||'')+(e.chord?'['+e.chord.join('')+']':e.p)+len(e.d)+(e.tie||'')).join(' ')};
+  let out=`X:1\nT:${title}\nM:${meter}\nL:1/8\n`+(tempo?`Q:1/4=${tempo}\n`:'')+`K:${key}\n`;
+  if(multi)out+=`%%staves {${voices.map((_,i)=>i+1).join(' ')}}\n`+voices.map((v,i)=>`V:${i+1} clef=${v.clef} name="Voz ${i+1}"\n`).join('');
+  else if(voices[0].clef==='bass')out=out.replace(/K:(.*)\n$/,'K:$1 clef=bass\n');
+  const rows=[];let start=0;for(let i=1;i<=NMx;i++)if(i===NMx||(breaks.size?breaks.has(i):i-start===4)){rows.push([start,i]);start=i}
+  for(const [a,b] of rows){const end=b===NMx?' |]':' |';voices.forEach((v,vi)=>{const m=[];for(let i=a;i<b;i++)m.push(meas(v,i));out+=(multi?`[V:${vi+1}] `:'')+m.join(' | ')+end+'\n'})}
+  return out}
+async function readMusicXML(file){
+  if(/\.mxl$/i.test(file.name)){
+    if(!window.JSZip)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    const zip=await JSZip.loadAsync(await file.arrayBuffer());let path=null;
+    const c=zip.file('META-INF/container.xml');if(c){const m=(await c.async('string')).match(/full-path="([^"]+)"/);if(m)path=m[1]}
+    if(!path)path=Object.keys(zip.files).find(f=>/\.(xml|musicxml)$/i.test(f)&&!f.startsWith('META-INF'));
+    if(!path)throw new Error('el .mxl no contiene la partitura');return zip.file(path).async('string')}
+  return file.text()}
+
+// --- PDF y fotos ---
 function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('no se pudo cargar '+src));document.head.append(s)})}
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 async function pdfPages(file,max){
@@ -445,21 +543,32 @@ async function pdfPages(file,max){
   return {pages:out,total:pdf.numPages}}
 async function imgBlob(file){const bmp=await createImageBitmap(file),sc=Math.min(1,2000/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=bmp.width*sc;c.height=bmp.height*sc;c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 async function handleFile(file){
-  if(!file)return;if(!sample)sample=await samplePromise;if(!sample){aiAvailable(false);return}
-  try{setMsg('Preparando páginas…');const lim=await sample.limits();const max=Math.max(1,Math.min(6,typeof lim.images==='number'?lim.images:6));
+  if(!file)return;
+  try{
+    if(/\.(musicxml|xml|mxl)$/i.test(file.name)){setMsg('Convirtiendo MusicXML…');const abc=xmlToAbc(await readMusicXML(file));$('edAbc').value=abc;preview();
+      if(!$('edName').value)$('edName').value=(abc.match(/^T:(.*)$/m)||[])[1]||file.name.replace(/\.[^.]+$/,'');
+      if(!$('edMsg').classList.contains('err'))setMsg('Listo. Revisa la vista previa y guarda.');return}
+    if(!aiReady()&&window.claude)sample=await samplePromise;
+    if(!aiReady()){$('aiCfg').open=true;setMsg('Para leer PDFs y fotos configura un proveedor y tu clave (arriba), o importa un MusicXML.',true);return}
+    setMsg('Preparando páginas…');let max=6;if(sample){const lim=await sample.limits();if(typeof lim.images==='number')max=Math.max(1,Math.min(6,lim.images))}
     let pages,total=1;if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){const r=await pdfPages(file,max);pages=r.pages;total=r.total}else pages=[await imgBlob(file)];
     $('thumbs').innerHTML='';pages.forEach(b=>{const i=document.createElement('img');i.src=URL.createObjectURL(b);i.alt='Página';$('thumbs').append(i)});
-    if(total>pages.length)setMsg(`Se leerán las primeras ${pages.length} de ${total} páginas.`);
     if(!$('edName').value)$('edName').value=file.name.replace(/\.[^.]+$/,'');
-    await askClaude(`Transcribe the sheet music in the attached image(s) (in page order) for a transverse flute student. If the page holds several exercises, transcribe only the first complete one.\n${RULES}`,pages,'Claude está leyendo la partitura')}
+    await askAI(`Transcribe the sheet music in the attached image(s) (in page order) for a transverse flute student. If the page holds several exercises, transcribe only the first complete one.\n${RULES}`,pages,total>pages.length?`Leyendo las primeras ${pages.length} de ${total} páginas`:'Leyendo la partitura')}
   catch(e){setMsg('No se pudo abrir el archivo: '+(e.message||e),true)}}
-$('file').onchange=e=>handleFile(e.target.files[0]);
+$('file').onchange=e=>{handleFile(e.target.files[0]);e.target.value=''};
 const dz=$('drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');handleFile(e.dataTransfer.files[0])};
-function aiAvailable(on){$('aiRow').style.display=on?'flex':'none';$('drop').style.display=on?'block':'none';$('noAi').hidden=on}
-aiAvailable(false);
-const samplePromise=new Promise(res=>{let n=0;const hook=()=>{if(window.claude&&claude.use){claude.use('sample').then(x=>res(x||null),()=>res(null))}else if(n++<40)setTimeout(hook,250);else res(null)};hook()});
-samplePromise.then(x=>{sample=x;aiAvailable(!!x)});
+
+// --- configuración del proveedor ---
+function cfgUI(){$('prov').value=AIC.prov;$('key').value=AIC.key;$('model').value=AIC.model;$('model').placeholder=DEFM[AIC.prov]||'';$('azEnd').value=AIC.azEnd;$('azDep').value=AIC.azDep;
+  document.querySelectorAll('.cfg .az').forEach(l=>l.style.display=AIC.prov==='azure'?'block':'none');$('model').parentElement.style.display=AIC.prov==='azure'?'none':'block';$('provHelp').textContent=HELP[AIC.prov];
+  $('aiCfgS').innerHTML=sample?'<b>Lectura de PDF y fotos:</b> con Claude (activa)':aiReady()?'<b>Lectura de PDF y fotos:</b> lista con tu clave':'<b>Lectura de PDF y fotos:</b> falta configurar una clave';
+  $('aiCfgTxt').style.display=$('aiCfg').querySelector('.cfg').style.display=$('provHelp').style.display=sample?'none':'';
+  $('aiRow').style.display=aiReady()?'flex':'none'}
+['prov','key','model','azEnd','azDep'].forEach(id=>$(id).addEventListener('input',()=>{AIC[id]=$(id).value.trim();LS.set('atril-ai',AIC);cfgUI()}));
+const samplePromise=new Promise(res=>{let n=0;const hook=()=>{if(window.claude&&claude.use){claude.use('sample').then(x=>res(x||null),()=>res(null))}else if(n++<12)setTimeout(hook,250);else res(null)};hook()});
+samplePromise.then(x=>{sample=x;cfgUI()});cfgUI();
 
 // ---------- Inicio ----------
 if(window.ABCJS){fillPick();loadScore()}else $('score').textContent='No se pudo cargar el motor de partituras.';
