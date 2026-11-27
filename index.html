@@ -68,6 +68,7 @@ main{max-width:1240px;margin:auto;padding:14px max(2vw,8px) 40px}
 .ed details{margin-top:12px;font-size:14px;color:var(--mute)}
 .ed details code{color:var(--ink);background:var(--paper);padding:0 4px;border-radius:4px}
 .ed ul{margin:6px 0;padding-left:18px}
+.note{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:8px;padding:10px 14px;font-size:15px;margin:8px 0 0}.note a{color:inherit;font-weight:600}
 .msg{font-size:14px;margin-top:8px;min-height:1.5em}
 .msg.err{color:var(--err)}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute);margin-top:6px}
@@ -130,6 +131,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   <div id="impBox">
     <div class="drop" id="drop">Arrastra aquí un <b>PDF</b> o una <b>foto</b> de la partitura, o <label style="display:inline;margin:0"><u style="cursor:pointer">elige un archivo</u><input type="file" id="file" accept="application/pdf,image/*" hidden></label>. Claude la lee y la convierte en notas que puedes escuchar y corregir.</div>
     <div class="thumbs" id="thumbs"></div>
+    <p class="note" id="noAi" hidden>La lectura de PDF y fotos usa a Claude, así que solo funciona en la versión que abres dentro de Claude: <a href="https://claude.ai/artifact/B653qdPqBpihQoriDnEFnU">abrir el atril en Claude</a>. Aquí puedes escribir la partitura a mano en el editor de abajo.</p>
   </div>
   <div class="ed-grid">
    <div>
@@ -443,7 +445,7 @@ async function pdfPages(file,max){
   return {pages:out,total:pdf.numPages}}
 async function imgBlob(file){const bmp=await createImageBitmap(file),sc=Math.min(1,2000/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=bmp.width*sc;c.height=bmp.height*sc;c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 async function handleFile(file){
-  if(!file)return;if(!sample){setMsg('La lectura de PDF y fotos con Claude solo funciona al abrir esta página en Claude. Aquí puedes escribir la partitura a mano.',true);return}
+  if(!file)return;if(!sample)sample=await samplePromise;if(!sample){aiAvailable(false);return}
   try{setMsg('Preparando páginas…');const lim=await sample.limits();const max=Math.max(1,Math.min(6,typeof lim.images==='number'?lim.images:6));
     let pages,total=1;if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){const r=await pdfPages(file,max);pages=r.pages;total=r.total}else pages=[await imgBlob(file)];
     $('thumbs').innerHTML='';pages.forEach(b=>{const i=document.createElement('img');i.src=URL.createObjectURL(b);i.alt='Página';$('thumbs').append(i)});
@@ -454,9 +456,10 @@ async function handleFile(file){
 $('file').onchange=e=>handleFile(e.target.files[0]);
 const dz=$('drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');handleFile(e.dataTransfer.files[0])};
-function aiAvailable(on){$('aiRow').style.display=on?'flex':'none';$('bImp').title=on?'':'Disponible al abrir la página en Claude'}
+function aiAvailable(on){$('aiRow').style.display=on?'flex':'none';$('drop').style.display=on?'block':'none';$('noAi').hidden=on}
 aiAvailable(false);
-if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;aiAvailable(!!s)}).catch(()=>{});
+const samplePromise=new Promise(res=>{let n=0;const hook=()=>{if(window.claude&&claude.use){claude.use('sample').then(x=>res(x||null),()=>res(null))}else if(n++<40)setTimeout(hook,250);else res(null)};hook()});
+samplePromise.then(x=>{sample=x;aiAvailable(!!x)});
 
 // ---------- Inicio ----------
 if(window.ABCJS){fillPick();loadScore()}else $('score').textContent='No se pudo cargar el motor de partituras.';
