@@ -397,7 +397,20 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 let lib=LS.get('atril-lib',[]);
 const st=Object.assign({names:false,metro:true,count:true,solo:false,cur:'n4',bpmF:{}},LS.get('atril-st',{}));
 const save=()=>LS.set('atril-st',{names:st.names,metro:st.metro,count:st.count,solo:st.solo,cur:st.cur,bpmF:st.bpmF});
-const scores=()=>[BUILTIN,...DUOS,...lib];
+const PAZ={id:'paz',title:'Noche de Paz',abc:`X:1
+T:Noche de Paz
+C:Franz X. Gruber
+M:3/4
+L:1/8
+Q:1/4=105
+K:C
+z6 |: G3 A G2 | E6 | G3 A G2 | E6 | d4 d2 |
+B6 | c4 c2 | G6 | A4 A2 | c3 B A2 |
+G3 A G2 | E6 | A4 A2 | c3 B A2 | G3 A G2 |
+E6 | d4 d2 | f3 d B2 | c6 | e6 |
+c2 G2 E2 | G3 F D2 | C6 | z6 :|
+`,fixed:true};
+const scores=()=>[BUILTIN,...DUOS,PAZ,...lib];
 const curScore=()=>scores().find(x=>x.id===st.cur)||BUILTIN;
 const SOLF=['Do','Re','Mi','Fa','Sol','La','Si'],NAT=[0,2,4,5,7,9,11];
 const BEAT={0.125:'♪',0.1875:'♪.',0.25:'♩',0.375:'♩.',0.5:'𝅗𝅥',0.75:'𝅗𝅥.'};
@@ -496,7 +509,7 @@ function render(){
   if(!S)return;const sc=curScore();const w=$('score').clientWidth;narrow=w<760;
   let abc=sc.abc,solo=st.solo&&S.NV>1;
   if(solo){const id=S.ids[P.follow];abc=id?filterVoice(abc,id):abc}
-  abc=abc.replace(/^T:.*\n?/gm,'');if(st.names)abc=abc.replace(/^(X:.*)$/m,solo?'$1\n%%staffsep 85':'$1\n%%staffsep 110\n%%sysstaffsep 70');
+  abc=abc.replace(/^T:.*\n?/gm,'');if(st.names)abc=abc.replace(/^(X:.*)$/m,solo||S.NV<2?'$1\n%%staffsep 85':'$1\n%%staffsep 110\n%%sysstaffsep 70');
   const opts={add_classes:true,responsive:'resize',staffwidth:narrow?Math.max(320,w-30):1000,paddingleft:4,paddingright:4,clickListener:onClick};
   if(narrow)opts.wrap={minSpacing:1.6,maxSpacing:2.6,preferredMeasuresPerLine:w<480?3:4};
   const vis=ABCJS.renderAbc('score',abc,opts)[0];
